@@ -1,4 +1,5 @@
 import { hasSource } from "@/lib/graders";
+import { prisma } from "@/lib/db";
 
 const cases = [
   { name: "Source present", sources: ["https://example.com/guide"] },
@@ -6,12 +7,15 @@ const cases = [
   { name: "Source blank", sources: ["   "] },
 ];
 
-export function POST() {
+export async function POST() {
   const failedCases = cases.filter((testCase) => !hasSource(testCase.sources));
-
-  return Response.json({
-    passed: cases.length - failedCases.length,
-    failed: failedCases.length,
-    failedCaseNames: failedCases.map((testCase) => testCase.name),
+  const run = await prisma.evalRun.create({
+    data: {
+      passed: cases.length - failedCases.length,
+      failed: failedCases.length,
+      failedCaseNames: failedCases.map((testCase) => testCase.name),
+    },
   });
+
+  return Response.json(run, { status: 201 });
 }
