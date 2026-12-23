@@ -26,4 +26,7 @@ model EvalRun {
   failed          Int
   failedCaseNames String[]
   status          EvalRunStatus @default(COMPLETED)
+  replayOfId      String?       @unique
+  replayOf        EvalRun?      @relation("RunReplay", fields: [replayOfId], references: [id])
+  replay          EvalRun?      @relation("RunReplay")
 }
