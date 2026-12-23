@@ -30,6 +30,7 @@ model EvalRun {
   replayOf        EvalRun?      @relation("RunReplay", fields: [replayOfId], references: [id])
   replay          EvalRun?      @relation("RunReplay")
   results         EvalResult[]
+  question        String?
 }
 
 model EvalResult {
@@ -38,6 +39,7 @@ model EvalResult {
   name    String
   sources String[]
   passed  Boolean
+  answer  String?
 
   run EvalRun @relation(fields: [runId], references: [id])
 

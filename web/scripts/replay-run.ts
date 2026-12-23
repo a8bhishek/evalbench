@@ -23,6 +23,7 @@ try {
         passed: 0,
         failed: 0,
         failedCaseNames: [],
+        question: original.question,
       },
     ],
     skipDuplicates: true,

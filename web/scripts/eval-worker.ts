@@ -1,6 +1,7 @@
 import { Worker } from "bullmq";
 import { prisma } from "@/lib/db";
 import { gradeDemoCases } from "@/lib/demo-eval";
+import { gradeBrainDropQuestion } from "@/lib/braindrop-eval";
 
 const worker = new Worker<{ runId: string }>(
   "eval-runs",
@@ -18,7 +19,9 @@ const worker = new Worker<{ runId: string }>(
     }
     console.log(`Run ${runId}, attempt ${job.attemptsMade + 1}`);
 
-    const { summary, results } = gradeDemoCases();
+    const { summary, results } = run.question
+      ? await gradeBrainDropQuestion(run.question)
+      : gradeDemoCases();
 
     await prisma.$transaction(async (tx) => {
       const updated = await tx.evalRun.updateMany({
