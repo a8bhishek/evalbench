@@ -18,9 +18,20 @@ const worker = new Worker<{ runId: string }>(
     }
     console.log(`Run ${runId}, attempt ${job.attemptsMade + 1}`);
 
-    await prisma.evalRun.updateMany({
-      where: { id: runId, status: "QUEUED" },
-      data: { ...gradeDemoCases(), status: "COMPLETED" },
+    const { summary, results } = gradeDemoCases();
+
+    await prisma.$transaction(async (tx) => {
+      const updated = await tx.evalRun.updateMany({
+        where: { id: runId, status: "QUEUED" },
+        data: { ...summary, status: "COMPLETED" },
+      });
+      if (updated.count === 0) {
+        return;
+      }
+
+      await tx.evalResult.createMany({
+        data: results.map((result) => ({ ...result, runId })),
+      });
     });
   },
   { connection: { host: "127.0.0.1", port: 6380 }, concurrency: 1 },

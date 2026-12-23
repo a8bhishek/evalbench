@@ -5,7 +5,10 @@ export async function GET(
   { params }: { params: Promise<{ id: string }> },
 ) {
   const { id } = await params;
-  const run = await prisma.evalRun.findUnique({ where: { id } });
+  const run = await prisma.evalRun.findUnique({
+    where: { id },
+    include: { results: true },
+  });
 
   if (!run) {
     return Response.json({ error: "Run not found" }, { status: 404 });

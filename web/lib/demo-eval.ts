@@ -1,17 +1,28 @@
 import { hasSource } from "@/lib/graders";
 
 const cases = [
-  { name: "Source present", sources: ["https://example.com/guide"] },
-  { name: "Source missing", sources: [] },
-  { name: "Source blank", sources: ["   "] },
+  {
+    caseKey: "source-present",
+    name: "Source present",
+    sources: ["https://example.com/guide"],
+  },
+  { caseKey: "source-missing", name: "Source missing", sources: [] },
+  { caseKey: "source-blank", name: "Source blank", sources: ["   "] },
 ];
 
 export function gradeDemoCases() {
-  const failedCases = cases.filter((testCase) => !hasSource(testCase.sources));
+  const results = cases.map((testCase) => ({
+    ...testCase,
+    passed: hasSource(testCase.sources),
+  }));
+  const failedCases = results.filter((result) => !result.passed);
 
   return {
-    passed: cases.length - failedCases.length,
-    failed: failedCases.length,
-    failedCaseNames: failedCases.map((testCase) => testCase.name),
+    summary: {
+      passed: cases.length - failedCases.length,
+      failed: failedCases.length,
+      failedCaseNames: failedCases.map((testCase) => testCase.name),
+    },
+    results,
   };
 }

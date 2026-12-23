@@ -29,4 +29,17 @@ model EvalRun {
   replayOfId      String?       @unique
   replayOf        EvalRun?      @relation("RunReplay", fields: [replayOfId], references: [id])
   replay          EvalRun?      @relation("RunReplay")
+  results         EvalResult[]
+}
+
+model EvalResult {
+  runId   String
+  caseKey String
+  name    String
+  sources String[]
+  passed  Boolean
+
+  run EvalRun @relation(fields: [runId], references: [id])
+
+  @@id([runId, caseKey])
 }
