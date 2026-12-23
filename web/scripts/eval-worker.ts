@@ -16,6 +16,7 @@ const worker = new Worker<{ runId: string }>(
       console.log(`Skipping completed run ${runId}`);
       return;
     }
+    console.log(`Run ${runId}, attempt ${job.attemptsMade + 1}`);
 
     await prisma.evalRun.updateMany({
       where: { id: runId, status: "QUEUED" },

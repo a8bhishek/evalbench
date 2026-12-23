@@ -18,7 +18,21 @@ while (true) {
     });
 
     for (const run of runs) {
-      await queue.add("grade-run", { runId: run.id }, { jobId: run.id });
+      const job = await queue.add(
+        "grade-run",
+        { runId: run.id },
+        {
+          jobId: run.id,
+          attempts: 3,
+          backoff: { type: "exponential", delay: 1000 },
+        },
+      );
+      if ((await job.getState()) === "failed") {
+        await prisma.evalRun.updateMany({
+          where: { id: run.id, status: "QUEUED" },
+          data: { status: "FAILED" },
+        });
+      }
     }
   } catch (error) {
     console.error("Could not dispatch queued runs", error);
