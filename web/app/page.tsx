@@ -7,6 +7,13 @@ type RunResult = {
   failed: number;
   failedCaseNames: string[];
   status: "QUEUED" | "RUNNING" | "COMPLETED" | "FAILED";
+  results: {
+    caseKey: string;
+    name: string;
+    answer: string | null;
+    sources: string[];
+    passed: boolean;
+  }[];
 };
 
 export default function Home() {
@@ -14,6 +21,7 @@ export default function Home() {
   const [running, setRunning] = useState(false);
   const [error, setError] = useState("");
   const [runId, setRunId] = useState<string | null>(null);
+  const [question, setQuestion] = useState("");
 
   async function runEval() {
     setRunning(true);
@@ -22,7 +30,14 @@ export default function Home() {
     setRunId(null);
 
     try {
-      const response = await fetch("/api/runs", { method: "POST" });
+      const trimmedQuestion = question.trim();
+      const response = await fetch("/api/runs", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(
+          trimmedQuestion ? { question: trimmedQuestion } : {},
+        ),
+      });
 
       if (!response.ok) {
         throw new Error("Could not start the run.");
@@ -65,6 +80,16 @@ export default function Home() {
   return (
     <main>
       <h1>EvalBench</h1>
+      <label>
+        BrainDrop question
+        <input
+          value={question}
+          onChange={(event) => setQuestion(event.target.value)}
+          maxLength={500}
+          disabled={running}
+        />
+      </label>
+      <p>Leave blank to run the demo.</p>
 
       <button onClick={runEval} disabled={running}>
         {running ? "Running…" : "Run eval"}
@@ -78,11 +103,23 @@ export default function Home() {
           <p>
             {result.passed} passed · {result.failed} failed
           </p>
-          <ul>
-            {result.failedCaseNames.map((name) => (
-              <li key={name}>{name}</li>
-            ))}
-          </ul>
+          {result.results.map((item) => (
+            <article key={item.caseKey}>
+              <h2>
+                {item.name} · {item.passed ? "PASS" : "FAIL"}
+              </h2>
+
+              {item.answer && <p>{item.answer}</p>}
+
+              {item.sources.length > 0 && (
+                <ul>
+                  {item.sources.map((source, index) => (
+                    <li key={index}>{source.trim() || "(blank source)"}</li>
+                  ))}
+                </ul>
+              )}
+            </article>
+          ))}
         </>
       )}
     </main>
