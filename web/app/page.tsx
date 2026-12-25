@@ -14,6 +14,8 @@ type RunResult = {
     answer: string | null;
     sources: string[];
     passed: boolean;
+    citationPassed: boolean | null;
+    answerMatch: "PASS" | "FAIL" | "NOT_EVALUATED" | null;
   }[];
 };
 
@@ -23,6 +25,7 @@ export default function Home() {
   const [error, setError] = useState("");
   const [runId, setRunId] = useState<string | null>(null);
   const [question, setQuestion] = useState("");
+  const [expectedPhrase, setExpectedPhrase] = useState("");
 
   async function runEval() {
     setRunning(true);
@@ -32,11 +35,18 @@ export default function Home() {
 
     try {
       const trimmedQuestion = question.trim();
+      const trimmedPhrase = expectedPhrase.trim();
+
       const response = await fetch("/api/runs", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(
-          trimmedQuestion ? { question: trimmedQuestion } : {},
+          trimmedQuestion
+            ? {
+                question: trimmedQuestion,
+                expectedPhrase: trimmedPhrase || undefined,
+              }
+            : {},
         ),
       });
 
@@ -90,6 +100,15 @@ export default function Home() {
           disabled={running}
         />
       </label>
+      <label>
+        Expected phrase (optional)
+        <input
+          value={expectedPhrase}
+          onChange={(event) => setExpectedPhrase(event.target.value)}
+          maxLength={160}
+          disabled={running || !question.trim()}
+        />
+      </label>
       <p>Leave blank to run the demo.</p>
 
       <button onClick={runEval} disabled={running}>
@@ -117,6 +136,19 @@ export default function Home() {
               <h2>
                 {item.name} · {item.passed ? "PASS" : "FAIL"}
               </h2>
+
+              {item.citationPassed !== null && (
+                <p>Citation: {item.citationPassed ? "PASS" : "FAIL"}</p>
+              )}
+
+              {item.answerMatch !== null && (
+                <p>
+                  Answer match:{" "}
+                  {item.answerMatch === "NOT_EVALUATED"
+                    ? "Not evaluated"
+                    : item.answerMatch}
+                </p>
+              )}
 
               {item.answer && <p>{item.answer}</p>}
 
