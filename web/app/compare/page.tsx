@@ -6,6 +6,8 @@ type CaseResult = {
   caseKey: string;
   name: string;
   passed: boolean;
+  answer: string | null;
+  sources: string[];
 };
 
 type SavedRun = {
@@ -19,6 +21,8 @@ type ComparisonRow = {
   before: string;
   after: string;
   change: string;
+  beforeCase?: CaseResult;
+  afterCase?: CaseResult;
 };
 
 async function loadRun(id: string): Promise<SavedRun> {
@@ -52,9 +56,11 @@ function compareRuns(
   return keys.map((caseKey) => {
     const oldCase = beforeByKey.get(caseKey);
     const newCase = afterByKey.get(caseKey);
+    const details = { beforeCase: oldCase, afterCase: newCase };
 
     if (!oldCase && newCase) {
       return {
+        ...details,
         caseKey,
         name: newCase.name,
         before: "—",
@@ -65,6 +71,7 @@ function compareRuns(
 
     if (oldCase && !newCase) {
       return {
+        ...details,
         caseKey,
         name: oldCase.name,
         before: grade(oldCase),
@@ -83,6 +90,7 @@ function compareRuns(
     }
 
     return {
+      ...details,
       caseKey,
       name: newCase.name,
       before: grade(oldCase),
@@ -94,6 +102,23 @@ function compareRuns(
 
 function grade(result: CaseResult): string {
   return result.passed ? "PASS" : "FAIL";
+}
+
+function AnswerDetails({ result }: { result?: CaseResult }) {
+  if (!result) return null;
+
+  return (
+    <>
+      {result.answer && <p>{result.answer}</p>}
+      {result.sources.length > 0 && (
+        <ul>
+          {result.sources.map((source, index) => (
+            <li key={index}>{source.trim() || "(blank source)"}</li>
+          ))}
+        </ul>
+      )}
+    </>
+  );
 }
 
 export default function ComparePage() {
@@ -163,8 +188,14 @@ export default function ComparePage() {
             {rows.map((row) => (
               <tr key={row.caseKey}>
                 <th scope="row">{row.name}</th>
-                <td>{row.before}</td>
-                <td>{row.after}</td>
+                <td>
+                  <strong>{row.before}</strong>
+                  <AnswerDetails result={row.beforeCase} />
+                </td>
+                <td>
+                  <strong>{row.after}</strong>
+                  <AnswerDetails result={row.afterCase} />
+                </td>
                 <td>{row.change}</td>
               </tr>
             ))}

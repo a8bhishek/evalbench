@@ -1,0 +1,50 @@
+What are embeddings?
+Why are embeddings useful in machine learning?
+What does an embedding vector represent?
+How do embeddings convert text into numbers?
+How do embeddings help find similar pieces of text?
+What is semantic similarity in the context of embeddings?
+How can embeddings help a search engine understand the meaning of a query?
+How is embedding-based search different from keyword search?
+Why might two sentences with different words have similar embeddings?
+What does distance between two embedding vectors tell us?
+How are embeddings used in recommendation systems?
+How can a movie be represented as an embedding?
+Can embeddings represent images as well as text?
+What is an embedding space?
+What does an embedding's dimensionality describe?
+How do neural networks generate embeddings?
+How do embeddings help group related documents?
+How can embeddings help detect duplicate or similar content?
+How can embeddings help retrieve relevant notes for a chatbot?
+What is a simple example of using embeddings for document search?
+What kinds of relationships can embeddings capture?
+How can embeddings represent relationships in sparse data?
+Why represent complex data as vectors?
+What is the role of an embedding model in a search pipeline?
+What limitations should I keep in mind when using embeddings?
+What is an AI agent?
+What is the difference between an AI workflow and an agent?
+When should I use a workflow for an AI task?
+When might an agent be useful for a task?
+Why might a simple LLM call be enough for some tasks?
+What is an augmented LLM?
+What is prompt chaining?
+When is prompt chaining useful?
+What is routing in an AI workflow?
+Can you give a simple example of routing in an AI workflow?
+What is parallelization in an AI workflow?
+How do sectioning and voting differ in parallel workflows?
+What is an orchestrator-workers workflow?
+When is an orchestrator-workers workflow useful?
+What is an evaluator-optimizer workflow?
+How does feedback improve an evaluator-optimizer workflow?
+What does a tool do in an AI agent?
+Why does clear tool documentation matter for agents?
+How can an agent use feedback from its environment?
+Why should an agent have a stopping condition?
+Why might an agent need a human checkpoint?
+What are the tradeoffs of giving an agent more autonomy?
+What risks come with running an agent for many steps?
+How can you test an agent before using it in production?
+What principles help make AI agents easier to understand and debug?

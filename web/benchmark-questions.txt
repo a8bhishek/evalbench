@@ -1,0 +1,5 @@
+What are embeddings?
+How do embeddings represent information?
+How are embeddings used to find similar items?
+What makes an AI agent effective?
+What is the difference between a workflow and an agent?

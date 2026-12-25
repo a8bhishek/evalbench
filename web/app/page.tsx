@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 
 type RunResult = {
   passed: number;
@@ -95,6 +96,14 @@ export default function Home() {
         {running ? "Running…" : "Run eval"}
       </button>
       {runId && <a href={`/api/runs/${runId}`}>View saved run</a>}
+
+      {result && runId && (
+        <p>
+          Run ID <code>{runId}</code>
+          {" · "}
+          <Link href="/compare">Compare runs</Link>
+        </p>
+      )}
 
       {error && <p role="alert">{error}</p>}
 
