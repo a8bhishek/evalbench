@@ -24,6 +24,7 @@ try {
         failed: 0,
         failedCaseNames: [],
         question: original.question,
+        expectedPhrase: original.expectedPhrase,
       },
     ],
     skipDuplicates: true,

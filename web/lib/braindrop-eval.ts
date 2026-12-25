@@ -1,14 +1,22 @@
 import { askBrainDrop } from "@/lib/braindrop-target";
+import { gradeExpectedPhrase } from "@/lib/graders";
 
-export async function gradeBrainDropQuestion(question: string) {
+export async function gradeBrainDropQuestion(
+  question: string,
+  expectedPhrase?: string,
+) {
   const token = process.env.BRAIN_DROP_TOKEN;
   if (!token) throw new Error("BRAIN_DROP_TOKEN is required");
 
   const { answer, sources } = await askBrainDrop(question, token);
   const sourceIndexes = new Set(sources.map((source) => source.index));
   const citations = [...answer.matchAll(/\[(\d+)\]/g)];
-  const passed = citations.some((match) => sourceIndexes.has(Number(match[1])));
-  const name = "Answer cites a returned source";
+  const citationPassed = citations.some((match) =>
+    sourceIndexes.has(Number(match[1])),
+  );
+  const answerMatch = gradeExpectedPhrase(answer, expectedPhrase);
+  const passed = citationPassed && answerMatch !== "FAIL";
+  const name = "BrainDrop answer checks";
 
   return {
     summary: {
@@ -24,6 +32,8 @@ export async function gradeBrainDropQuestion(question: string) {
         sources: sources.map(
           (source) => `[${source.index}] ${source.cardTitle}`,
         ),
+        citationPassed,
+        answerMatch,
         passed,
       },
     ],

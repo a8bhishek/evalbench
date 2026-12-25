@@ -19,6 +19,12 @@ enum EvalRunStatus {
   FAILED
 }
 
+enum AnswerMatchVerdict {
+  PASS
+  FAIL
+  NOT_EVALUATED
+}
+
 model EvalRun {
   id              String        @id @default(cuid())
   createdAt       DateTime      @default(now())
@@ -31,15 +37,18 @@ model EvalRun {
   replay          EvalRun?      @relation("RunReplay")
   results         EvalResult[]
   question        String?
+  expectedPhrase  String?
 }
 
 model EvalResult {
-  runId   String
-  caseKey String
-  name    String
-  sources String[]
-  passed  Boolean
-  answer  String?
+  runId          String
+  caseKey        String
+  name           String
+  sources        String[]
+  passed         Boolean
+  answer         String?
+  citationPassed Boolean?
+  answerMatch    AnswerMatchVerdict?
 
   run EvalRun @relation(fields: [runId], references: [id])
 

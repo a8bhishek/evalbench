@@ -20,7 +20,10 @@ const worker = new Worker<{ runId: string }>(
     console.log(`Run ${runId}, attempt ${job.attemptsMade + 1}`);
 
     const { summary, results } = run.question
-      ? await gradeBrainDropQuestion(run.question)
+      ? await gradeBrainDropQuestion(
+          run.question,
+          run.expectedPhrase ?? undefined,
+        )
       : gradeDemoCases();
 
     await prisma.$transaction(async (tx) => {
