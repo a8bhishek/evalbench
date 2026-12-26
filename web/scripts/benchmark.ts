@@ -1,7 +1,7 @@
 import { readFile } from "node:fs/promises";
 import { setTimeout } from "node:timers/promises";
+import { runQuestion } from "./run-question";
 
-const baseUrl = "http://localhost:3001";
 const file = process.argv[2] ?? "benchmark-questions.txt";
 const questions = (await readFile(file, "utf8"))
   .split("\n")
@@ -10,39 +10,6 @@ const questions = (await readFile(file, "utf8"))
 
 if (questions.length === 0) {
   throw new Error("Add at least one question to the benchmark file.");
-}
-
-async function runQuestion(question: string) {
-  const startedAt = performance.now();
-  const response = await fetch(`${baseUrl}/api/runs`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ question }),
-  });
-
-  if (!response.ok) throw new Error(`POST returned ${response.status}`);
-
-  const { id }: { id: string } = await response.json();
-
-  for (let check = 0; check < 90; check++) {
-    const status = await fetch(`${baseUrl}/api/runs/${id}`);
-    if (!status.ok) throw new Error(`GET returned ${status.status}`);
-
-    const run: { status: string; passed: number } = await status.json();
-
-    if (run.status === "FAILED") throw new Error(`Run ${id} failed`);
-
-    if (run.status === "COMPLETED") {
-      return {
-        passed: run.passed === 1,
-        ms: Math.round(performance.now() - startedAt),
-      };
-    }
-
-    await setTimeout(1000);
-  }
-
-  throw new Error(`Stopped waiting for run ${id}`);
 }
 
 const completed: { passed: boolean; ms: number }[] = [];

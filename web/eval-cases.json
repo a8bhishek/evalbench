@@ -1,0 +1,7 @@
+[
+  {
+    "id": "embeddings-definition",
+    "question": "What are embeddings?",
+    "expectedPhrase": "numerical representation"
+  }
+]
