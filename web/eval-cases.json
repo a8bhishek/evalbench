@@ -3,5 +3,25 @@
     "id": "embeddings-definition",
     "question": "What are embeddings?",
     "expectedPhrase": "numerical representation"
+  },
+  {
+    "id": "embeddings-output",
+    "question": "What mathematical form does an embedding model convert raw information into?",
+    "expectedPhrase": "vector"
+  },
+  {
+    "id": "embeddings-search",
+    "question": "What kind of similarity helps embedding-based search find documents that use different words but have the same meaning?",
+    "expectedPhrase": "semantic similarity"
+  },
+  {
+    "id": "agents-prompt-chaining",
+    "question": "In the article Building effective AI agents, which workflow pattern breaks a task into steps where each LLM call uses the output of the previous one?",
+    "expectedPhrase": "prompt chaining"
+  },
+  {
+    "id": "agents-routing",
+    "question": "In the article Building effective AI agents, which workflow pattern classifies an input and sends it to a specialized follow-up task?",
+    "expectedPhrase": "routing"
   }
 ]
