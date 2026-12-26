@@ -68,6 +68,35 @@ BRAIN_DROP_TOKEN="$BRAIN_DROP_TOKEN" bun --env-file=.env scripts/eval-worker.ts
 
 Enter a question on the EvalBench home page. When the run finishes, the page shows the answer, sources, and citation grade. Run the exact same question again to compare the two saved answers. After stopping the worker, use `unset BRAIN_DROP_TOKEN` to clear the shell variable.
 
+## Compare a dataset before and after a change
+
+[`web/eval-cases.json`](web/eval-cases.json) contains five saved questions with an expected phrase for each answer. The runner submits them to the same API as the browser and saves a JSON report with each case's run ID, citation grade, and answer-match grade.
+
+With BrainDrop, EvalBench, the dispatcher, and the worker running, save a baseline from `web/`:
+
+```bash
+bun scripts/run-dataset.ts eval-cases.json /tmp/evalbench-baseline.json
+```
+
+Make one change to BrainDrop, such as editing its answer prompt. Run the same dataset again and compare the reports:
+
+```bash
+bun scripts/run-dataset.ts eval-cases.json /tmp/evalbench-candidate.json
+bun scripts/compare-reports.ts /tmp/evalbench-baseline.json /tmp/evalbench-candidate.json
+```
+
+Use a new filename for each report you want to keep. The runner protects existing reports from being overwritten.
+
+The comparator matches cases by ID and checks that the question and expected phrase stayed the same. A check that goes from `PASS` to `FAIL` is a regression. For example, an answer can keep its citation and still regress if it drops an expected fact.
+
+| Exit code | Meaning |
+| --- | --- |
+| `0` | The comparison is complete and no check regressed. An existing failure can stay unchanged. |
+| `1` | The comparison is complete and at least one check regressed. |
+| `2` | At least one case could not be compared because it failed to run, was missing, or used different criteria. |
+
+Answer matching looks for the expected phrase. An answer that expresses the same idea in different words can fail this check.
+
 ## Benchmark
 
 I submitted 50 distinct questions about embeddings and AI agents against a local BrainDrop instance. The script sent them sequentially and waited six seconds between runs.
